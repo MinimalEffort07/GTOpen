@@ -1,0 +1,80 @@
+{
+ "scenario": {
+  "smallBlind": 0.5,
+  "bigBlind": 1,
+  "ante": 1,
+  "rakePct": 0,
+  "rakeCap": 0,
+  "mult": "3",
+  "maxRaises": 4,
+  "jamPct": 33,
+  "callerMoney": true,
+  "multOop": "3.5",
+  "laterMult": "3",
+  "laterOop": "3.5",
+  "limp": false,
+  "allin": true,
+  "name": "9 seats, 35 bb, big blind ante 1 bb, no rake, no limps (sizes of the site scenarios)",
+  "players": 9,
+  "stack": 35,
+  "opens": "2",
+  "anteBy": "bb"
+ },
+ "config": {
+  "positions": [
+   "UTG",
+   "UTG1",
+   "MP",
+   "LJ",
+   "HJ",
+   "CO",
+   "BTN",
+   "SB",
+   "BB"
+  ],
+  "stack": 35,
+  "posts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "ante": 0,
+  "bb_ante": 1,
+  "limp": false,
+  "open_raises": [
+   2
+  ],
+  "raise_mults": [
+   3
+  ],
+  "open_raises_by_seat": null,
+  "raise_mults_by_seat": null,
+  "fourbet_mults": [
+   3
+  ],
+  "fourbet_mults_by_seat": null,
+  "caller_extra": 1,
+  "raise_mults_oop": [
+   3.5
+  ],
+  "fourbet_mults_oop": [
+   3.5
+  ],
+  "max_raises": 4,
+  "add_allin": true,
+  "allin_threshold": 0.33000000100000004,
+  "rake_pct": 0,
+  "rake_cap": 0,
+  "no_flop_no_drop": true,
+  "realization": "leafnet",
+  "leaf_net": "v4",
+  "leaf_net_3p": "v1",
+  "card_removal": true
+ }
+}

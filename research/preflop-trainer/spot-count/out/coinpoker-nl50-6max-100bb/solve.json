@@ -1,0 +1,327 @@
+{
+ "config": {
+  "positions": [
+   "UTG",
+   "HJ",
+   "CO",
+   "BTN",
+   "SB",
+   "BB"
+  ],
+  "stack": 100,
+  "posts": [
+   0,
+   0,
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "ante": 0.24,
+  "limp": true,
+  "open_raises": [
+   2
+  ],
+  "raise_mults": [
+   3
+  ],
+  "open_raises_by_seat": null,
+  "raise_mults_by_seat": null,
+  "fourbet_mults": [
+   3
+  ],
+  "fourbet_mults_by_seat": null,
+  "caller_extra": 1,
+  "raise_mults_oop": [
+   3.5
+  ],
+  "fourbet_mults_oop": [
+   3.5
+  ],
+  "max_raises": 4,
+  "add_allin": true,
+  "allin_threshold": 0.33000000100000004,
+  "rake_pct": 5,
+  "rake_cap": 8,
+  "no_flop_no_drop": true,
+  "rake_threebet": true,
+  "realization": "leafnet",
+  "leaf_net": "v4",
+  "leaf_net_3p": "v1",
+  "card_removal": true
+ },
+ "request": {
+  "iterations": 3000,
+  "target_gap": 0.005
+ },
+ "status": [
+  {
+   "seconds": 30.0,
+   "state": "running",
+   "iteration": 107,
+   "accuracy_iteration": 100,
+   "gap_total": 0.6043847225764967,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 40.0,
+   "state": "running",
+   "iteration": 156,
+   "accuracy_iteration": 150,
+   "gap_total": 0.2460478768325821,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 58.0,
+   "state": "running",
+   "iteration": 254,
+   "accuracy_iteration": 250,
+   "gap_total": 0.09381478271895036,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 84.0,
+   "state": "running",
+   "iteration": 408,
+   "accuracy_iteration": 400,
+   "gap_total": 0.04487810117480926,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 116.1,
+   "state": "running",
+   "iteration": 602,
+   "accuracy_iteration": 600,
+   "gap_total": 0.02286241239981974,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 150.1,
+   "state": "running",
+   "iteration": 808,
+   "accuracy_iteration": 800,
+   "gap_total": 0.015351712513380862,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 182.1,
+   "state": "running",
+   "iteration": 1006,
+   "accuracy_iteration": 1000,
+   "gap_total": 0.012059900961903833,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 198.1,
+   "state": "running",
+   "iteration": 1101,
+   "accuracy_iteration": 1100,
+   "gap_total": 0.010298550345663161,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 208.1,
+   "state": "running",
+   "iteration": 1158,
+   "accuracy_iteration": 1150,
+   "gap_total": 0.010053614825662388,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 216.1,
+   "state": "running",
+   "iteration": 1200,
+   "accuracy_iteration": 1200,
+   "gap_total": 0.009868999911317101,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 356.2,
+   "state": "running",
+   "iteration": 1400,
+   "accuracy_iteration": 1400,
+   "gap_total": 0.008423131410173118,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 494.2,
+   "state": "running",
+   "iteration": 1600,
+   "accuracy_iteration": 1600,
+   "gap_total": 0.007421151252288469,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 632.3,
+   "state": "running",
+   "iteration": 1801,
+   "accuracy_iteration": 1800,
+   "gap_total": 0.006749194486073418,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 768.3,
+   "state": "running",
+   "iteration": 2002,
+   "accuracy_iteration": 2000,
+   "gap_total": 0.006202807341079995,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 902.4,
+   "state": "running",
+   "iteration": 2201,
+   "accuracy_iteration": 2200,
+   "gap_total": 0.006808927244666883,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1040.4,
+   "state": "running",
+   "iteration": 2402,
+   "accuracy_iteration": 2400,
+   "gap_total": 0.005625754252830052,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1176.5,
+   "state": "running",
+   "iteration": 2600,
+   "accuracy_iteration": 2600,
+   "gap_total": 0.005088935836383944,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1212.5,
+   "state": "done",
+   "iteration": 2650,
+   "accuracy_iteration": 2650,
+   "gap_total": 0.0048392679207087674,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  }
+ ],
+ "server": {
+  "commit": "ff467362b",
+  "date": "2026-12-24",
+  "server_level": 39,
+  "version": "1.70.1"
+ },
+ "estimate": {
+  "action_nodes": 103126,
+  "arena_mb": 301.62444,
+  "limit_arena_mb": 2627.503125,
+  "limit_nodes": 2180827,
+  "nodes": 223096,
+  "ok": true,
+  "plan": {
+   "card": "fits",
+   "engine": "gpu",
+   "gpu_free_mb": 7031.0,
+   "gpu_limit_mb": 8077.0,
+   "gpu_mode": "",
+   "gpu_need_mb": 719.966656,
+   "gpu_total_mb": 8589.0,
+   "ram_mb": 692.48728,
+   "reason": ""
+  },
+  "truncated": false
+ },
+ "built": {
+  "action_nodes": 103126,
+  "arena_mb": 301.62444,
+  "icm": null,
+  "multiway_equity_model": "coupled_deck_v1",
+  "nodes": 223096,
+  "plan": {
+   "card": "fits",
+   "engine": "gpu",
+   "gpu_free_mb": 7031.0,
+   "gpu_limit_mb": 8077.0,
+   "gpu_mode": "",
+   "gpu_need_mb": 719.9666559999998,
+   "gpu_total_mb": 8589.0,
+   "ram_mb": 692.48728,
+   "reason": ""
+  }
+ },
+ "build_seconds": 0.24594616889953613,
+ "solve_seconds": 1212.503956079483,
+ "final": {
+  "state": "done",
+  "phase": "idle",
+  "stopping": false,
+  "gpu": true,
+  "gpu_note": "Shared GPU evaluation",
+  "iteration": 2650,
+  "published_iteration": 2650,
+  "accuracy_iteration": 2650,
+  "target_gap": 0.005,
+  "stop_reason": "target_reached",
+  "preview_note": "",
+  "gaps": [
+   0.0006180281041703317,
+   0.000667970279787225,
+   0.0009730775797895663,
+   0.0010474083819262542,
+   0.0006719769897367556,
+   0.0008608065852986346
+  ],
+  "gap_total": 0.0048392679207087674,
+  "evs": [
+   -0.025156169875060336,
+   0.003711011053279145,
+   0.042810659677293236,
+   0.08714138878535238,
+   -0.31834630400529546,
+   -0.38777468254569036
+  ],
+  "hero": null,
+  "frozen": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "error": "",
+  "realization_note": "",
+  "multiway_equity_model": "coupled_deck_v1",
+  "trust": null,
+  "trust_seats": [],
+  "trust_readout": null,
+  "plan": {
+   "engine": "gpu",
+   "reason": "",
+   "ram_mb": 692.48728,
+   "gpu_need_mb": 719.9666559999998,
+   "gpu_mode": "",
+   "gpu_free_mb": 7020.0,
+   "gpu_total_mb": 8589.0,
+   "gpu_limit_mb": 8077.0,
+   "card": "fits"
+  }
+ },
+ "saved": {
+  "iteration": 2650,
+  "ok": true
+ }
+}

@@ -1,0 +1,96 @@
+{
+  "arena_mb": 399.021168,
+  "checks": [
+    {
+      "evs": [
+        0.15790458214697778,
+        0.17371657181303168,
+        0.19259967939838019,
+        0.2146810878106881,
+        0.24010769603803175,
+        0.271494965127845,
+        0.3117085886535481,
+        -0.1261692784576754,
+        -1.311254335435188
+      ],
+      "gap_total": 0.004904704194460412,
+      "gaps": [
+        0.0003498788659590874,
+        0.0004282244363052151,
+        0.0005096267424680988,
+        0.0004112991517647479,
+        0.000524730280537398,
+        0.0005796965757469388,
+        0.0005931873342121013,
+        0.0006689973025779681,
+        0.0008390635048888574
+      ],
+      "iteration": 950,
+      "seconds": 0.0
+    }
+  ],
+  "config": {
+    "add_allin": true,
+    "allin_threshold": 0.33000000100000004,
+    "ante": 0.0,
+    "bb_ante": 1.0,
+    "call_only_seats": [],
+    "caller_extra": 1.0,
+    "card_removal": true,
+    "fourbet_mults": [
+      3.0
+    ],
+    "fourbet_mults_oop": [
+      3.5
+    ],
+    "leaf_net": "v4",
+    "leaf_net_3p": "v1",
+    "limp": false,
+    "max_raises": 4,
+    "no_flop_no_drop": true,
+    "open_raises": [
+      2.0
+    ],
+    "open_raises_by_seat": null,
+    "positions": [
+      "UTG",
+      "UTG1",
+      "MP",
+      "LJ",
+      "HJ",
+      "CO",
+      "BTN",
+      "SB",
+      "BB"
+    ],
+    "posts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      1.0
+    ],
+    "raise_mults": [
+      3.0
+    ],
+    "raise_mults_by_seat": null,
+    "raise_mults_oop": [
+      3.5
+    ],
+    "rake_cap": 0.0,
+    "rake_pct": 0.0,
+    "realization": "leafnet",
+    "stack": 35.0
+  },
+  "decision_points": 144350,
+  "decisions_per_hand": 9.504000089652136,
+  "iteration": 950,
+  "multiway_equity_model": "coupled_deck_v1",
+  "nodes": 295135,
+  "solve_seconds": 0.0,
+  "threads": 8
+}

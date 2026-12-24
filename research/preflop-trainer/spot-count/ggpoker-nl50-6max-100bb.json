@@ -1,0 +1,75 @@
+{
+ "scenario": {
+  "name": "GGPoker NL50 6-max 100bb: 5%, 8 cap rake",
+  "site": "GGPoker",
+  "smallBlind": 0.25,
+  "bigBlind": 0.5,
+  "mult": "3",
+  "maxRaises": 4,
+  "jamPct": 33,
+  "callerMoney": true,
+  "multOop": "3.5",
+  "laterMult": "3",
+  "laterOop": "3.5",
+  "limp": true,
+  "allin": true,
+  "players": 6,
+  "stack": 100,
+  "opens": "2",
+  "ante": 0,
+  "rakePct": 5,
+  "rakeCap": 8,
+  "rakeType": "gg"
+ },
+ "config": {
+  "positions": [
+   "UTG",
+   "HJ",
+   "CO",
+   "BTN",
+   "SB",
+   "BB"
+  ],
+  "stack": 100,
+  "posts": [
+   0,
+   0,
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "ante": 0,
+  "limp": true,
+  "open_raises": [
+   2
+  ],
+  "raise_mults": [
+   3
+  ],
+  "open_raises_by_seat": null,
+  "raise_mults_by_seat": null,
+  "fourbet_mults": [
+   3
+  ],
+  "fourbet_mults_by_seat": null,
+  "caller_extra": 1,
+  "raise_mults_oop": [
+   3.5
+  ],
+  "fourbet_mults_oop": [
+   3.5
+  ],
+  "max_raises": 4,
+  "add_allin": true,
+  "allin_threshold": 0.33000000100000004,
+  "rake_pct": 5,
+  "rake_cap": 8,
+  "no_flop_no_drop": true,
+  "rake_threebet": true,
+  "realization": "leafnet",
+  "leaf_net": "v4",
+  "leaf_net_3p": "v1",
+  "card_removal": true
+ }
+}
