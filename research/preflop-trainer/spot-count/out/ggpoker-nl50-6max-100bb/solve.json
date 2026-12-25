@@ -1,0 +1,300 @@
+{
+ "config": {
+  "positions": [
+   "UTG",
+   "HJ",
+   "CO",
+   "BTN",
+   "SB",
+   "BB"
+  ],
+  "stack": 100,
+  "posts": [
+   0,
+   0,
+   0,
+   0,
+   0.5,
+   1
+  ],
+  "ante": 0,
+  "limp": true,
+  "open_raises": [
+   2
+  ],
+  "raise_mults": [
+   3
+  ],
+  "open_raises_by_seat": null,
+  "raise_mults_by_seat": null,
+  "fourbet_mults": [
+   3
+  ],
+  "fourbet_mults_by_seat": null,
+  "caller_extra": 1,
+  "raise_mults_oop": [
+   3.5
+  ],
+  "fourbet_mults_oop": [
+   3.5
+  ],
+  "max_raises": 4,
+  "add_allin": true,
+  "allin_threshold": 0.33000000100000004,
+  "rake_pct": 5,
+  "rake_cap": 8,
+  "no_flop_no_drop": true,
+  "rake_threebet": true,
+  "realization": "leafnet",
+  "leaf_net": "v4",
+  "leaf_net_3p": "v1",
+  "card_removal": true
+ },
+ "request": {
+  "iterations": 3000,
+  "target_gap": 0.005
+ },
+ "status": [
+  {
+   "seconds": 20.0,
+   "state": "running",
+   "iteration": 110,
+   "accuracy_iteration": 100,
+   "gap_total": 0.5348116041081469,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 28.0,
+   "state": "running",
+   "iteration": 150,
+   "accuracy_iteration": 150,
+   "gap_total": 0.22855711530046818,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 46.0,
+   "state": "running",
+   "iteration": 250,
+   "accuracy_iteration": 250,
+   "gap_total": 0.0941876380733546,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 72.0,
+   "state": "running",
+   "iteration": 403,
+   "accuracy_iteration": 400,
+   "gap_total": 0.042821897955236984,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 106.1,
+   "state": "running",
+   "iteration": 604,
+   "accuracy_iteration": 600,
+   "gap_total": 0.02098599014251476,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 140.1,
+   "state": "running",
+   "iteration": 805,
+   "accuracy_iteration": 800,
+   "gap_total": 0.013997209181429604,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 166.1,
+   "state": "running",
+   "iteration": 958,
+   "accuracy_iteration": 950,
+   "gap_total": 0.011468101565383984,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 184.1,
+   "state": "running",
+   "iteration": 1051,
+   "accuracy_iteration": 1050,
+   "gap_total": 0.009714930860711596,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 372.2,
+   "state": "running",
+   "iteration": 1250,
+   "accuracy_iteration": 1250,
+   "gap_total": 0.00841506846464525,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 562.3,
+   "state": "running",
+   "iteration": 1450,
+   "accuracy_iteration": 1450,
+   "gap_total": 0.007299740395929094,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 752.4,
+   "state": "running",
+   "iteration": 1650,
+   "accuracy_iteration": 1650,
+   "gap_total": 0.0064566428139940235,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 936.5,
+   "state": "running",
+   "iteration": 1851,
+   "accuracy_iteration": 1850,
+   "gap_total": 0.006232631926458454,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1120.5,
+   "state": "running",
+   "iteration": 2051,
+   "accuracy_iteration": 2050,
+   "gap_total": 0.00547586791429068,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1258.6,
+   "state": "running",
+   "iteration": 2201,
+   "accuracy_iteration": 2200,
+   "gap_total": 0.005170250293918252,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  },
+  {
+   "seconds": 1304.6,
+   "state": "done",
+   "iteration": 2250,
+   "accuracy_iteration": 2250,
+   "gap_total": 0.004863653787613248,
+   "gpu": true,
+   "gpu_note": "Shared GPU evaluation"
+  }
+ ],
+ "server": {
+  "commit": "ff467362b",
+  "date": "2026-12-24",
+  "server_level": 39,
+  "version": "1.70.1"
+ },
+ "estimate": {
+  "action_nodes": 103126,
+  "arena_mb": 301.62444,
+  "limit_arena_mb": 2285.4171875,
+  "limit_nodes": 1896896,
+  "nodes": 223096,
+  "ok": true,
+  "plan": {
+   "card": "fits",
+   "engine": "gpu",
+   "gpu_free_mb": 7014.0,
+   "gpu_limit_mb": 8077.0,
+   "gpu_mode": "",
+   "gpu_need_mb": 719.966656,
+   "gpu_total_mb": 8589.0,
+   "ram_mb": 692.48728,
+   "reason": ""
+  },
+  "truncated": false
+ },
+ "built": {
+  "action_nodes": 103126,
+  "arena_mb": 301.62444,
+  "icm": null,
+  "multiway_equity_model": "coupled_deck_v1",
+  "nodes": 223096,
+  "plan": {
+   "card": "fits",
+   "engine": "gpu",
+   "gpu_free_mb": 7014.0,
+   "gpu_limit_mb": 8077.0,
+   "gpu_mode": "",
+   "gpu_need_mb": 719.9666559999998,
+   "gpu_total_mb": 8589.0,
+   "ram_mb": 692.48728,
+   "reason": ""
+  }
+ },
+ "build_seconds": 0.49559926986694336,
+ "solve_seconds": 1304.617117881775,
+ "final": {
+  "state": "done",
+  "phase": "idle",
+  "stopping": false,
+  "gpu": true,
+  "gpu_note": "Shared GPU evaluation",
+  "iteration": 2250,
+  "published_iteration": 2250,
+  "accuracy_iteration": 2250,
+  "target_gap": 0.005,
+  "stop_reason": "target_reached",
+  "preview_note": "",
+  "gaps": [
+   0.0007357583541782176,
+   0.000797251938593313,
+   0.0010010621470563086,
+   0.0009258145774425908,
+   0.0007520580343228778,
+   0.0006517087360199403
+  ],
+  "gap_total": 0.004863653787613248,
+  "evs": [
+   0.08869239303302598,
+   0.10677910067384384,
+   0.13117693656194196,
+   0.16793796237206973,
+   -0.3369418585715488,
+   -0.5606625272156341
+  ],
+  "hero": null,
+  "frozen": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "error": "",
+  "realization_note": "",
+  "multiway_equity_model": "coupled_deck_v1",
+  "trust": null,
+  "trust_seats": [],
+  "trust_readout": null,
+  "plan": {
+   "engine": "gpu",
+   "reason": "",
+   "ram_mb": 692.48728,
+   "gpu_need_mb": 719.9666559999998,
+   "gpu_mode": "",
+   "gpu_free_mb": 7014.0,
+   "gpu_total_mb": 8589.0,
+   "gpu_limit_mb": 8077.0,
+   "card": "fits"
+  }
+ },
+ "saved": {
+  "iteration": 2250,
+  "ok": true
+ }
+}

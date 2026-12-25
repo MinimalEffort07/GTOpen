@@ -92,5 +92,5 @@
   "multiway_equity_model": "coupled_deck_v1",
   "nodes": 295135,
   "solve_seconds": 0.0,
-  "threads": 8
+  "threads": 12
 }

@@ -101,6 +101,8 @@ struct Args {
     values: String,
     dump_views: Option<String>,
     dump_every: usize,
+    /// Sampled trusted and rough spots as PRACTICE's decision, hand by hand.
+    dump_grades: Option<String>,
     all_spots: bool,
     /// With `--load`: go on solving up to `--iterations` before counting.
     resume: bool,
@@ -122,6 +124,7 @@ fn args() -> Args {
         values: "reached".into(),
         dump_views: None,
         dump_every: 0,
+        dump_grades: None,
         all_spots: false,
         resume: false,
         show: None,
@@ -140,6 +143,7 @@ fn args() -> Args {
             "--values" => a.values = value(),
             "--dump-views" => a.dump_views = Some(value()),
             "--dump-every" => a.dump_every = value().parse().expect("--dump-every N"),
+            "--dump-grades" => a.dump_grades = Some(value()),
             "--estimate" => a.estimate = true,
             "--all-spots" => a.all_spots = true,
             "--resume" => a.resume = true,
@@ -532,6 +536,59 @@ fn line_of(s: &PreflopSolver, path: &[usize]) -> String {
     out.join(", ")
 }
 
+/// A number as the page reads it: the server writes an f32 with the fewest
+/// digits that give it back, and the page reads those digits as a double.
+fn js(v: f32) -> f64 {
+    v.to_string().parse().unwrap()
+}
+
+/// How many answers PRACTICE would grade as right for hand `h` at a spot
+/// (`graded` and `gradeOf` in web/js/practice_deck.js, `mixOf`, `inTheMix`,
+/// `lossOf` and `counted` in web/js/hand_check.js, for a decision before the
+/// flop). `cheapest` takes the least a wrong answer with a price gives up.
+fn right_answers(
+    nd: &solver::preflop::PNode,
+    sigma: &[f32],
+    freqs: &[f32],
+    evs: &[Option<f32>],
+    held: f32,
+    h: usize,
+    cheapest: &mut f64,
+) -> usize {
+    let na = nd.actions.len();
+    // the solve's mix counts only for cards it brings here (`mixOf`)
+    let mixes = js(held) >= 0.005;
+    let in_mix = |a: usize| mixes && js(sigma[a * NUM_CLASSES + h]) >= js(MIXED);
+    let solved = |a: usize| js(freqs[a]) >= RARE_STEP;
+    let ev = |a: usize| evs[a * NUM_CLASSES + h].map(js);
+    (0..na)
+        .filter(|&a| {
+            // `off`: nothing behind it is solved, so it has no price
+            if nd.actions[a].kind != "fold" && !solved(a) && !in_mix(a) {
+                return false;
+            }
+            let Some(mine) = ev(a) else {
+                return true; // no value: the page counts no loss
+            };
+            // `lossOf`: against the best action the range takes, or this one
+            let mut best = mine;
+            for b in 0..na {
+                if let Some(v) = ev(b) {
+                    if b == a || solved(b) {
+                        best = best.max(v);
+                    }
+                }
+            }
+            let loss = (best - mine).max(0.0);
+            let fine = in_mix(a) || loss < NOISE_BB;
+            if !fine {
+                *cheapest = cheapest.min(loss);
+            }
+            fine
+        })
+        .count()
+}
+
 /// Close decisions at a spot, as `deal_decision` picks close hands, among the
 /// hands brought with a trace and with 5% of their combos; and how many of
 /// the hands brought (trace) have one right answer, two or more, or nothing
@@ -571,28 +628,10 @@ fn graded_hands(
                 close[1] += 1;
             }
         }
-        // the answers PRACTICE would call right
-        let best = worth.first().copied();
         // the least a wrong answer with a price gives up
         let mut cheapest = f64::INFINITY;
-        let ok = (0..na)
-            .filter(|&a| {
-                let mine = sigma[a * NUM_CLASSES + h];
-                let off = nd.actions[a].kind != "fold" && freqs[a] < RARE && mine < MIXED;
-                if off {
-                    return false;
-                }
-                let Some(ev) = evs[a * NUM_CLASSES + h].map(f64::from) else {
-                    return true; // no price: the page counts no loss
-                };
-                let loss = (best.map_or(ev, |b| b.max(ev)) - ev).max(0.0);
-                let fine = mine >= MIXED || loss < NOISE_BB;
-                if !fine {
-                    cheapest = cheapest.min(loss);
-                }
-                fine
-            })
-            .count();
+        // the answers PRACTICE would call right
+        let ok = right_answers(nd, &sigma, &freqs, &evs, share[h], h, &mut cheapest);
         if ok >= 2 {
             right[1] += 1;
             if ok == na {
@@ -615,6 +654,41 @@ fn graded_hands(
         }
     }
     Ok((close, right, cheap))
+}
+
+/// A spot as the server hands a decision to PRACTICE (`preflop` in
+/// crates/server/src/practice.rs), for every hand brought there, with this
+/// file's count of right answers beside it.
+fn grade_rows(s: &PreflopSolver, path: &[usize]) -> serde_json::Value {
+    let (at, reaches) = s.walk(path).expect("path");
+    let nd = &s.nodes[at];
+    let na = nd.actions.len();
+    let actor = nd.actor as usize;
+    let sigma = s.average_strategy(at);
+    let freqs = action_freqs(&sigma, &reaches[actor], na);
+    let evs = s.action_values(path).expect("values");
+    let share = held(&reaches[actor]);
+    let hands: Vec<serde_json::Value> = (0..NUM_CLASSES)
+        .filter(|&h| share[h] > TRACE)
+        .map(|h| {
+            let mut cheapest = f64::INFINITY;
+            serde_json::json!({
+                "hand": class_label(h),
+                "held": share[h],
+                "mine": (0..na).map(|a| sigma[a * NUM_CLASSES + h]).collect::<Vec<_>>(),
+                "evs": (0..na).map(|a| evs[a * NUM_CLASSES + h]).collect::<Vec<_>>(),
+                "right": right_answers(nd, &sigma, &freqs, &evs, share[h], h, &mut cheapest),
+            })
+        })
+        .collect();
+    serde_json::json!({
+        "path": path,
+        "street": "pre",
+        "pot": nd.pot,
+        "actions": nd.actions.iter().map(|x| serde_json::json!({"label": x.label, "kind": x.kind, "to": x.to})).collect::<Vec<_>>(),
+        "freqs": freqs,
+        "hands": hands,
+    })
 }
 
 /// One spot, hand by hand: how much of the hand arrives, what the solve does
@@ -1363,6 +1437,20 @@ fn main() {
     )
     .expect("summary");
     println!("wrote {out}/tables.md, spots.csv and summary.json");
+
+    // ---- sampled spots as PRACTICE's decision, for the page's own grading
+    if let Some(file) = &a.dump_grades {
+        let reached: Vec<usize> = (0..spots.len()).filter(|&i| spots[i].level < 2).collect();
+        let every = (reached.len() / 400).max(1);
+        let mut lines = String::new();
+        let mut count = 0;
+        for &i in reached.iter().step_by(every) {
+            writeln!(lines, "{}", grade_rows(&s, &path_of(&spots, i))).unwrap();
+            count += 1;
+        }
+        std::fs::write(file, lines).expect("grades");
+        println!("wrote {count} spots, hand by hand, to {file}");
+    }
 
     // ---- sampled spots as the server's node view, for the page's own functions
     if let Some(file) = &a.dump_views {

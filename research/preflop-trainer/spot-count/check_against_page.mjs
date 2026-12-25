@@ -1,6 +1,6 @@
 // The count's own trust levels and kinds of situation against the page's.
 //
-//   node research/preflop-trainer/spot-count/check_against_page.mjs views.jsonl
+//   node research/preflop-trainer/spot-count/check_against_page.mjs views.jsonl [grades.jsonl]
 //
 // Throwaway (map: the preflop trainer, ticket "Count the spots of a real
 // solved game"). crates/solver/examples/spot_count.rs writes out again two
@@ -9,11 +9,17 @@
 // web/js/hand_leaks.js). `--dump-views FILE` of that program writes sampled
 // spots as the server's own node view; this runs the page's real functions
 // over them and stops at the first spot where the two disagree.
+//
+// With a second file (`--dump-grades FILE`) it also checks the count of right
+// answers: each sampled spot is the decision PRACTICE gets from the server,
+// hand by hand, and the page's real `graded` and `gradeOf` say how many of
+// its answers are right.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lineStatus } from '../../../web/js/preflop_reach.js';
 import { contexts } from '../../../web/js/hand_leaks.js';
+import { graded, gradeOf } from '../../../web/js/practice_deck.js';
 
 const LEVEL = { ok: 'trusted', seldom: 'rough', unsolved: 'not solved' };
 // a tree action as My Hands writes it: an all-in raise is a raise
@@ -48,3 +54,24 @@ for (const text of lines) {
 console.log(`${lines.length} spots: trust and kind agree with the page's lineStatus and contexts`);
 console.log(' by trust:', JSON.stringify(seen.level));
 console.log(' by kind: ', JSON.stringify(seen.kind));
+
+// --- right answers, as PRACTICE grades them
+const gradesFile = process.argv[3];
+if (gradesFile) {
+  let spots = 0, hands = 0;
+  const byRight = {};
+  for (const text of readFileSync(gradesFile, 'utf8').split('\n').filter(Boolean)) {
+    const spot = JSON.parse(text);
+    spots++;
+    for (const h of spot.hands) {
+      // the decision as /api/practice/preflop sends it for these cards
+      const d = { street: 'pre', pot: spot.pot, actions: spot.actions, freqs: spot.freqs, mine: h.mine, held: h.held, evs: h.evs, path: spot.path };
+      const right = spot.actions.filter((_, i) => gradeOf(graded(d, i)) === 'ok').length;
+      assert.equal(right, h.right, `right answers for ${h.hand} at ${JSON.stringify(spot.path)}`);
+      hands++;
+      byRight[right] = (byRight[right] || 0) + 1;
+    }
+  }
+  console.log(`${hands} hands at ${spots} spots: the number of right answers agrees with the page's graded and gradeOf`);
+  console.log(' hands by number of right answers:', JSON.stringify(byRight));
+}
