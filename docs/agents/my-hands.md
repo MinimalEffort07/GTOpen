@@ -54,6 +54,17 @@ that says why); the user's own unsolved action after the flop is priced by
 `play_sometimes` and solving on, as WHY does, and before the flop it is
 priced roughly and ends the check; the user's cards are added to their flop
 range at weight 0.05 when the solve never brings them there (`ADDED_WEIGHT`).
+A THIN LINE (user's hand 203371300647, 2026-12-26: a limp, then a re-raise
+behind the user's raise): every step is over `RARE_STEP` and the line over
+`UNSOLVED_LINE`, so the walk is not cut, yet the export writes a hand class
+only when over 0.5% of its deals reach the flop, and here the biggest was
+0.32%: the range was an empty text and `check_job` refused the whole run for
+that one job ("the first player's range is empty"). `flopJob` now answers
+such an export with a skip (`THIN_LINE`, tag "preflop only"), and `check`
+moves a kept job with an empty range to `skips` before every run, CHECK THE
+REST included, so one hand never stops the others. Writing a thin range
+with its biggest weight as 1, so the flop is solved, was built and taken out
+again (the user's choice, 2026-12-26: only leave the hand out).
 
 ## The list, and how flops are solved
 

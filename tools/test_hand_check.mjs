@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readHistory } from '../web/js/hand_history.js';
 import {
-  classIndex, className, gameFit, gameNotes, walkPreflop, atTheFlop, flopJob, lossOf,
+  classIndex, className, gameFit, gameNotes, walkPreflop, atTheFlop, flopJob, lossOf, THIN_LINE,
   handScore, sessionSummary, mistakeKind, bestAction, bbText, counted, inTheMix, mixOf, ADDED_WEIGHT, NOISE_BB,
   browseMenus, browsePath, roomFor, BROWSE_MENUS, CPU_ROOM,
 } from '../web/js/hand_check.js';
@@ -153,6 +153,12 @@ const [river, turn, fold, limped, tourney] = hands;
   assert.equal(out.added, true);
   assert.equal(out.spot.range_oop, `AA,AQo,AsQd:${ADDED_WEIGHT}`);
   assert.equal(out.spot.range_ip, 'KK');
+
+  // a line the game seldom takes (a limp, then a re-raise): the export names
+  // no hand for that player. The hand is left out with words, it does not
+  // stop the check of all the others ("the first player's range is empty")
+  assert.deepEqual(flopJob(river, { ...exp, range_ip: '' }, { held: pre.end.held, offset: 0 }), { skip: THIN_LINE });
+  assert.deepEqual(flopJob(river, { ...exp, range_oop: '' }, { held: pre.end.held, offset: 0 }), { skip: THIN_LINE });
 }
 
 // ----- hand 2: odd sizes go on the menus -----
