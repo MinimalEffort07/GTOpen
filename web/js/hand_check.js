@@ -25,6 +25,8 @@ export const NOISE_BB = 0.05;
 /** The user's cards go into a flop range at this weight when the range has
  *  (almost) none of them, so the solve prices them without being moved. */
 export const ADDED_WEIGHT = 0.05;
+/** Why a hand has no flop job when the game has next to no hands on its line. */
+export const THIN_LINE = 'the game has too few hands on this line to solve the flop';
 
 /** An ante or a small blind this far (in bb) from the game's makes the hand
  *  another game: it is not checked. A smaller gap is a note on the row. */
@@ -574,6 +576,10 @@ export function flopJob(hand, exp, { held = [], offset = 0, menu = DEFAULT_MENU,
   if (tree.skip) return tree;
   const { flop, first, last, stack, hero, sizes, steps, lastMine, allin } = tree;
   if (lastMine < 0) return { skip: 'you had nothing to decide after the flop' };
+
+  // a line the game takes so seldom that the export names no hand for a
+  // player (it writes a class only over 0.5% of its deals): no flop to solve
+  if (exp && (!exp.range_oop || !exp.range_ip)) return { skip: THIN_LINE };
 
   // the user's cards are in the range that reaches the flop, or are added
   const mine = hand.cards.join('');

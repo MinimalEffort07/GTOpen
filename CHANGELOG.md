@@ -2,6 +2,12 @@
 
 What changed in GTOpen, newest first, in plain words. The version you are running shows at the right end of the app's top bar.
 
+## 1.70.2 - 2026-12-26
+
+- My Hands: one unusual hand no longer stops the check of all the others. A hand where a player limps and then re-raises reaches the flop on a line the solved game almost never takes, and the check ended with "the first player's range is empty" before any flop was solved.
+- Such a hand now keeps its check before the flop and is tagged "preflop only", with the reason in its tooltip. Every other hand is checked as before.
+- Reload the page to get this. GTOpen does not need a restart.
+
 ## 1.70.1 - 2026-12-24
 
 - My Hands: a hand you checked before keeps its result when solving it again does not work. The WHY button under an older hand solves its flop again, and if that failed, or the flop did not fit on the graphics card, the error took the place of the finished check. Now only a solve that succeeds replaces it.

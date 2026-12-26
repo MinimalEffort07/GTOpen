@@ -22,7 +22,7 @@
 import { api } from './api.js';
 import { readHistory, sessionLabel, usualBb } from './hand_history.js';
 import {
-  walkPreflop, flopJob, handScore, sessionSummary, counted,
+  walkPreflop, flopJob, THIN_LINE, handScore, sessionSummary, counted,
   gameNotes, gameFit, STREET_NAME, bbText, NOISE_BB, browseMenus, browseCell,
 } from './hand_check.js';
 import { preWords, timeline, num } from './hand_words.js';
@@ -733,6 +733,17 @@ export function initMyHands({ els, toast, openHand, namesLab = () => false }) {
         rebuild();
         doc.summary = summaryOf(doc, S.rows);
         await api.handsSave(name, doc, !adds);
+      }
+      // a job kept from before the page left such a hand out names no hand
+      // for one player: the server refuses the whole run for it, so it is
+      // left out here, with its reason, and the others are solved
+      const bare = Object.values(doc.jobs || {}).filter(j => { const { spot } = unpackJob(j, doc.ranges || []); return !spot.range_oop || !spot.range_ip; });
+      if (bare.length) {
+        doc.skips = { ...doc.skips };
+        for (const j of bare) { doc.skips[j.id] = THIN_LINE; delete doc.jobs[j.id]; }
+        rebuild();
+        doc.summary = summaryOf(doc, S.rows);
+        await api.handsSave(name, doc);
       }
       // not solved yet, or left out as too big for the card the last time
       const todo = Object.values(doc.jobs || {}).filter(j => (!S.results[j.id] || S.results[j.id].left) && (!only || only.has(j.id)));
