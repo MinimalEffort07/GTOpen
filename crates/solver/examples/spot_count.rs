@@ -103,6 +103,9 @@ struct Args {
     dump_every: usize,
     /// Sampled trusted and rough spots as PRACTICE's decision, hand by hand.
     dump_grades: Option<String>,
+    /// Every trusted spot, hand by hand, with the keys that say which spots
+    /// differ only by the other seats' calls and folds.
+    dump_spots: Option<String>,
     all_spots: bool,
     /// With `--load`: go on solving up to `--iterations` before counting.
     resume: bool,
@@ -125,6 +128,7 @@ fn args() -> Args {
         dump_views: None,
         dump_every: 0,
         dump_grades: None,
+        dump_spots: None,
         all_spots: false,
         resume: false,
         show: None,
@@ -144,6 +148,7 @@ fn args() -> Args {
             "--dump-views" => a.dump_views = Some(value()),
             "--dump-every" => a.dump_every = value().parse().expect("--dump-every N"),
             "--dump-grades" => a.dump_grades = Some(value()),
+            "--dump-spots" => a.dump_spots = Some(value()),
             "--estimate" => a.estimate = true,
             "--all-spots" => a.all_spots = true,
             "--resume" => a.resume = true,
@@ -1450,6 +1455,51 @@ fn main() {
         }
         std::fs::write(file, lines).expect("grades");
         println!("wrote {count} spots, hand by hand, to {file}");
+    }
+
+    // ---- every trusted spot, hand by hand, to compare spots of one family
+    if let Some(file) = &a.dump_spots {
+        let mut lines = String::new();
+        let mut count = 0;
+        for i in (0..spots.len()).filter(|&i| spots[i].level == 0) {
+            let x = &spots[i];
+            let path = path_of(&spots, i);
+            let (at, reaches) = s.walk(&path).expect("path");
+            let nd = &s.nodes[at];
+            let na = nd.actions.len();
+            let actor = nd.actor as usize;
+            let sigma = s.average_strategy(at);
+            let freqs = action_freqs(&sigma, &reaches[actor], na);
+            let evs = s.action_values(&path).expect("values");
+            let share = held(&reaches[actor]);
+            let mut node = 0usize;
+            let mut pre = Vec::new();
+            for &act in &path {
+                let n0 = &s.nodes[node];
+                pre.push(serde_json::json!({"seat": pos[n0.actor as usize], "kind": n0.actions[act].kind, "to": n0.actions[act].to}));
+                node = s.child(node, act);
+            }
+            writeln!(
+                lines,
+                "{}",
+                serde_json::json!({
+                    "seat": pos[x.seat as usize], "kind": KINDS[x.kind as usize].0,
+                    "vs": if x.vs == 255 { serde_json::Value::Null } else { serde_json::json!(pos[x.vs as usize]) },
+                    "chance": x.chance, "pot": nd.pot, "line": line_of(&s, &path), "pre": pre,
+                    "callers_key": format!("{:x}", x.sig_callers), "family_key": format!("{:x}", x.sig_family),
+                    "actions": nd.actions.iter().map(|y| serde_json::json!({"kind": y.kind, "to": y.to})).collect::<Vec<_>>(),
+                    "freqs": freqs,
+                    "hands": (0..NUM_CLASSES).map(|h| class_label(h)).collect::<Vec<_>>(),
+                    "held": share,
+                    "does": (0..na).map(|a| (0..NUM_CLASSES).map(|h| sigma[a * NUM_CLASSES + h]).collect::<Vec<_>>()).collect::<Vec<_>>(),
+                    "worth": (0..na).map(|a| (0..NUM_CLASSES).map(|h| evs[a * NUM_CLASSES + h]).collect::<Vec<_>>()).collect::<Vec<_>>(),
+                })
+            )
+            .unwrap();
+            count += 1;
+        }
+        std::fs::write(file, lines).expect("spots");
+        println!("wrote {count} trusted spots, hand by hand, to {file}");
     }
 
     // ---- sampled spots as the server's node view, for the page's own functions
