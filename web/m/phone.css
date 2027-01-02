@@ -1,0 +1,613 @@
+/* GTOpen on a phone (web/m/, see shell.js).
+
+   The page under these rules is the desktop page: the same markup, the same
+   app.css. Every rule here hangs on html.m, which only the phone page has, and
+   is written on top of app.css, so the desktop never sees any of it.
+
+   What a phone needs that a narrow desktop window does not:
+   - the six tabs at the bottom, under the thumb, and one slim bar on top
+   - the hand grid from edge to edge, with names that fit its small cells
+   - one part of a screen at a time (the bars made by phone.js), not one long page
+   - a tapped hand's numbers in a sheet over the bottom bar (the app's own hover
+     popup and tooltip, docked there), since no pointer hovers
+   - buttons and fields a finger can hit, and 16 px in every field: under
+     that an iPhone zooms in on a field when it is tapped
+
+   My Hands and Practice have phone layouts of their own in app.css (the line
+   at 760 px). They are left as they are; only the two bars are fitted round them. */
+
+html.m {
+  --m-top: 44px;                                   /* the top bar */
+  --m-nav: 54px;                                   /* the tabs at the bottom */
+  --m-safe-t: env(safe-area-inset-top, 0px);       /* the notch */
+  --m-safe-b: env(safe-area-inset-bottom, 0px);    /* the home bar */
+  --m-safe-l: env(safe-area-inset-left, 0px);      /* the notch again, with the phone on its side */
+  --m-safe-r: env(safe-area-inset-right, 0px);
+  --m-under: calc(var(--m-nav) + var(--m-safe-b)); /* where the page ends and the tabs begin */
+  --m-sheet: #1b1e1c;                              /* the sheets: the live hand's own (.lh-dock) */
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+html.m body { font-size: 14px; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+/* room for the tabs under the last thing on a screen (body is as tall as the
+   window in app.css, so the room has to be on what is inside it) */
+html.m #app { padding: 0 var(--m-safe-r) var(--m-under) var(--m-safe-l); }
+/* a long press is for explanations (phone.js), not for selecting a label's text */
+html.m body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html.m :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
+html.m :is(button, .btn, .seg, .tab, .cell, .hist-chip, select, summary, label) { touch-action: manipulation; }
+
+/* ------------------------------ top bar ------------------------------ */
+/* One line: the mark, what the solver is doing, and the solve button. The
+   tabs are at the bottom (#m-nav); the version and the share switch are
+   behind the mark (#m-about). */
+html.m #topbar {
+  flex-wrap: nowrap; align-items: center; gap: 8px;
+  height: calc(var(--m-top) + var(--m-safe-t)); min-height: 0;
+  padding: var(--m-safe-t) 10px 0 12px;
+}
+html.m #tabs { display: none; }
+html.m .wordmark {
+  flex: none; width: 30px; height: 30px; margin-left: -4px; font-size: 0; letter-spacing: 0; cursor: pointer;
+  border-radius: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232fc26e' d='M8 1.6C6 4.2 3.2 5.6 3.2 8.3a2.4 2.4 0 0 0 3.9 1.9C7 11.4 6.4 12.5 5.5 13.6c-.2.2 0 .4.2.4h4.6c.2 0 .4-.2.2-.4-.9-1.1-1.5-2.2-1.6-3.4a2.4 2.4 0 0 0 3.9-1.9C12.8 5.6 10 4.2 8 1.6z'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+html.m .wordmark[aria-expanded="true"] { background-color: var(--panel2); }
+html.m .wordmark > * { display: none; }
+html.m #hdr-right { display: flex; flex: 1 1 auto; min-width: 0; margin: 0; gap: 8px; align-items: center; }
+html.m #status-pill { order: 1; flex: 0 1 auto; min-width: 0; padding: 6px 12px; font-size: 11px; letter-spacing: .06em; }
+html.m #status-pill .dot { flex: none; }
+html.m #status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.m #app-restart { order: 2; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.m #solve-controls { order: 3; flex: none; margin-left: auto; }
+html.m #solve-controls .btn { height: 32px; padding: 0 14px; border-radius: 9px; font-size: 11px; letter-spacing: .08em; white-space: nowrap; }
+
+/* the loaded spot: one line that slides, its state kept in view at the right */
+html.m #spot-strip {
+  position: static; flex-wrap: nowrap; gap: 10px; min-height: 32px; padding: 0 0 0 12px;
+  overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: 11.5px;
+}
+html.m #spot-strip::-webkit-scrollbar { display: none; }
+html.m #spot-strip .ss-k { display: none; }
+html.m #spot-strip > * { flex: none; }
+html.m #spot-strip .ss-grow { flex: 1 0 0; }
+html.m #spot-strip .ss-stateline {
+  position: sticky; right: 0; padding: 4px 10px 4px 14px;
+  background: linear-gradient(90deg, transparent, var(--bg2) 12px);
+}
+html.m #spot-strip .ss-state { height: 24px; padding: 0 11px; font-size: 11px; }
+
+html.m #error-bar {
+  top: calc(var(--m-top) + var(--m-safe-t) + 8px); left: 8px; right: 8px; transform: none;
+  max-width: none; padding: 10px 10px 10px 14px; font-size: 13px;
+}
+html.m #error-bar .btn { min-height: 34px; }
+/* a toast at the top: at the bottom it would lie on the sheet and the buttons under the thumb */
+html.m #toast {
+  top: calc(var(--m-top) + var(--m-safe-t) + 8px); bottom: auto; transform: translateX(-50%) translateY(-90px);
+  width: max-content; max-width: calc(100vw - 24px);
+  padding: 10px 16px; border-radius: 12px; font-size: 12.5px; text-align: center;
+}
+html.m #toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ------------------------------ the tabs ----------------------------- */
+html.m #m-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;   /* under a full-screen hand (.lh, .pr-on: 60) */
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  height: var(--m-under); padding: 0 var(--m-safe-r) var(--m-safe-b) var(--m-safe-l);
+  background: rgba(23, 25, 24, .94); border-top: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+html.m #m-nav button {
+  display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0;
+  border: 0; background: none; padding: 0; color: var(--ink-dim); cursor: pointer;
+  font: 500 10.5px var(--font-body);
+}
+html.m #m-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html.m #m-nav span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.m #m-nav button.on { color: var(--accent); }
+html.m #m-nav button:focus-visible { outline: 1px solid var(--accent); outline-offset: -4px; border-radius: 10px; }
+
+/* behind the mark: the version, the share switch, the way to the desktop page */
+html.m #m-about {
+  position: fixed; z-index: 58; top: calc(var(--m-top) + var(--m-safe-t) + 6px); left: 8px; width: min(300px, calc(100vw - 16px));
+  display: grid; gap: 2px; padding: 8px; border: 1px solid var(--line2); border-radius: 14px;
+  background: var(--panel); box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
+}
+html.m #m-about.hidden { display: none; }
+html.m #m-about .m-name { padding: 6px 10px 8px; font: 800 17px var(--font-disp); letter-spacing: .12em; color: var(--ink); }
+html.m #m-about .m-name span { color: var(--accent); }
+html.m #m-about :is(a, .sh-item) {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--ink); font: 400 14px var(--font-body); letter-spacing: 0; text-transform: none; text-decoration: none; text-align: left;
+}
+html.m #m-about .app-version { display: flex; color: var(--ink-dim); }
+html.m #m-about .app-version .when { display: inline; margin-left: 6px; }
+html.m #m-about .sh-item { justify-content: flex-start; width: 100%; margin: 0; }
+html.m #m-about .sh-item .sh-sw { margin-left: auto; }
+html.m #m-about .sh-item em { display: none; }
+html.m .sh-panel {
+  position: fixed; z-index: 59; top: calc(var(--m-top) + var(--m-safe-t) + 6px); left: 8px; right: 8px; width: auto; max-width: none;
+  max-height: calc(100dvh - var(--m-top) - var(--m-safe-t) - var(--m-under) - 20px); overflow-y: auto; border-radius: 14px; font-size: 13px;
+}
+
+/* The live hand and a practice hand take the whole screen (app.css, at its
+   760 px line). Not the strips under the notch and the home bar: started from
+   the home screen the page reaches under both. */
+html.m .lh, html.m .pr.pr-on { inset: var(--m-safe-t) var(--m-safe-r) var(--m-safe-b) var(--m-safe-l); }
+
+/* ------------------- buttons, fields, switches ------------------- */
+/* On the four screens laid out here. My Hands and Practice set their own. */
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) {
+  padding: 0 0 18px; max-width: none;
+}
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .panel {
+  border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; padding: 12px 14px;
+}
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports, #spot-strip) :is(input[type="number"], input[type="text"], input[type="search"], select, textarea) {
+  min-height: 40px; padding: 6px 10px; border-radius: 9px; font-size: 16px;
+}
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) select { max-width: 100%; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .btn {
+  min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 12px; letter-spacing: .08em;
+}
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .btn:is(.xs, .sm) { min-height: 34px; padding: 0 12px; font-size: 11px; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .btn-row { gap: 8px; margin-top: 10px; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .seg { border-radius: 9px; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .seg button { min-height: 36px; padding: 0 13px; font-size: 11.5px; letter-spacing: .07em; white-space: nowrap; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+html.m :is(#view-preflop, #view-setup, #view-browse, #view-reports) .panel h2 { font-size: 12px; margin-bottom: 10px; }
+/* a "?" is only its explanation: a tap opens it (phone.js). The dot stays
+   small; the room round it is what the finger hits. */
+html.m .info-dot { position: relative; width: 20px; height: 20px; font-size: 12px; margin-left: 8px; vertical-align: -3px; }
+html.m .info-dot::after { content: ""; position: absolute; inset: -12px; }
+
+/* one part of a screen at a time: the bars phone.js makes */
+html.m .m-bar {
+  display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 6px;
+  border-bottom: 1px solid var(--line); background: var(--bg);
+}
+html.m .m-bar::-webkit-scrollbar { display: none; }
+html.m .m-bar button {
+  flex: 1 0 auto; height: 42px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--ink-dim); font: 700 11.5px var(--font-disp); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+}
+html.m .m-bar button.on { color: var(--accent); border-bottom-color: var(--accent); }
+html.m .m-bar button:focus-visible { outline: 1px solid var(--accent); outline-offset: -5px; border-radius: 8px; }
+html.m .m-bar button i { font-style: normal; font-weight: 500; color: var(--ink-faint); margin-right: 5px; }
+html.m .m-bar button.on i { color: inherit; }
+
+/* ---------------------------- hand grids ----------------------------- */
+html.m .matrix { touch-action: pan-y; }
+/* a grid that is painted or picked from keeps the finger: the page does not scroll under a stroke */
+html.m .matrix.m-paints { touch-action: none; }
+/* A finger's events go to what it first touched. The coloured bars inside a
+   cell are made anew whenever the grid is painted, and a bar that is gone
+   takes the rest of the stroke with it: the cell itself takes the touch. */
+html.m .matrix .cell * { pointer-events: none; }
+html.m .cell .tag { padding: 2px 0 0 3px; font-size: 10.5px; letter-spacing: 0; }
+html.m .cell .sub { padding: 0 2px 1px 0; font-size: 8.5px; letter-spacing: -.02em; }
+/* The ring round a hand is drawn inside its cell: the app's outline lies
+   round the outside, and on a grid as wide as the screen the first and last
+   columns would lose a side of it. White: the hand that was tapped, whose
+   numbers the sheet shows; green: pinned; yellow: picked for the lock box
+   (the app's colours).
+   No ring for :hover, which a tap leaves on a hand until the next tap. */
+html.m .cell, html.m .cell:hover, html.m .matrix.keys .cell:focus { outline: 0; }
+html.m .matrix .cell:focus::after, html.m .cell:is(.m-on, .selected, .picked)::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border: 2px solid #fff; pointer-events: none;
+}
+html.m .matrix .cell.selected:not(:focus, .m-on)::after { border-color: var(--accent); }
+html.m .matrix .cell.picked::after { border-color: #f5c542; }
+
+/* ------------- the sheet: a hand's numbers, an explanation ------------- */
+/* The app's hover popup (#hand-pop, Browse) and its tooltip (#tip, all the
+   rest) place themselves beside the pointer. Here both are docked over the
+   tabs, as wide as the screen. */
+html.m #hand-pop, html.m #tip {
+  position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important;
+  bottom: var(--m-under) !important; width: auto !important; max-width: none !important;
+  /* at most half the room between the two bars, less a hand's height: docked
+     at either end it leaves the other half of the screen free (see below) */
+  max-height: min(330px, calc((100dvh - var(--m-top) - var(--m-safe-t) - var(--m-under)) / 2 - 20px));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border: 0; border-top: 1px solid rgba(255, 255, 255, .09); border-radius: 16px 16px 0 0;
+  background: var(--m-sheet); box-shadow: 0 -12px 34px rgba(0, 0, 0, .5);
+  pointer-events: auto; touch-action: pan-y;
+}
+html.m #hand-pop { z-index: 52; padding: 26px 10px 12px; }
+html.m #tip { z-index: 200; padding: 24px 18px 18px; font-size: 14px; line-height: 1.55; }
+html.m #tip:not(.show) { pointer-events: none; visibility: hidden; }
+/* the handle: a press on it, or a swipe down, puts the sheet away */
+html.m #hand-pop::before, html.m #tip::before {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px;
+  border-radius: 2px; background: rgba(255, 255, 255, .22);
+}
+/* A hand low on the screen would lie under its own sheet. The sheet is then
+   under the top bar instead, with its handle at its lower edge (phone.js, dock). */
+html.m.m-sheet-top #hand-pop, html.m.m-sheet-top #tip {
+  top: calc(var(--m-top) + var(--m-safe-t)) !important; bottom: auto !important;
+  border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .09); border-radius: 0 0 16px 16px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+}
+html.m.m-sheet-top #hand-pop { padding: 12px 10px 26px; }
+html.m.m-sheet-top #tip { padding: 18px 18px 24px; }
+html.m.m-sheet-top #hand-pop::before, html.m.m-sheet-top #tip::before { top: auto; bottom: 9px; }
+html.m #tip .tip-rows { column-gap: 22px; margin-top: 6px; font-size: 14px; }
+html.m #tip .dim { font-size: 12.5px; }
+/* a hand's combos: two across with room for every number; from five combos
+   on (a pair, an offsuit hand) three across in smaller letters, so that all
+   twelve of an offsuit hand are in view at once */
+html.m #hand-pop .hand-tiles { grid-template-columns: 1fr 1fr; gap: 6px; }
+html.m #hand-pop .hand-tiles.cols3 { grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+html.m #hand-pop .hand-tile { border-radius: 8px; }
+html.m #hand-pop .hand-tile .hth { font-size: 13px; padding: 4px 8px; }
+html.m #hand-pop .hand-tile .hth .meta { font-size: 9.5px; }
+html.m #hand-pop .hand-line, html.m #hand-pop .htb-h.short .hand-line { font-size: 12.5px; line-height: 1.5; gap: 8px; }
+html.m #hand-pop .hand-lines { padding: 4px 8px 5px; }
+html.m #hand-pop .cols3 .hand-tile .hth { font-size: 11.5px; padding: 3px 5px; }
+html.m #hand-pop .cols3 .hth .hl-head { display: none; }
+html.m #hand-pop .cols3 .hand-line, html.m #hand-pop .cols3 .htb-h.short .hand-line { font-size: 10.5px; line-height: 1.45; gap: 3px; letter-spacing: -.02em; }
+html.m #hand-pop .cols3 .hand-lines { padding: 3px 5px 4px; }
+html.m #hand-pop .cols3 :is(.hl-f, .htb-h.short .hl-f) { min-width: 30px; }
+html.m #hand-pop .cols3 :is(.hl-ev, .htb-h.short .hl-ev) { min-width: 24px; }
+html.m #hand-pop .pop-note { max-width: none; font-size: 12.5px; }
+/* while hands are being picked for the lock box the sheet would cover the box */
+html.m.m-picking #hand-pop { display: none !important; }
+/* Browse: the sheet was sent away and its hand is still the current one (phone.js, putAway) */
+html.m.m-sheet-away #hand-pop { display: none !important; }
+
+/* ------------------------------ Browse ------------------------------ */
+/* The line. On the desktop every decision lists its actions one under the
+   other; four of them would take a fifth of this screen. Here a decision's
+   actions stand side by side (and wrap when they are many), and a decision
+   already made shows only what was done: a tap on it goes back there, where
+   all its actions show again. A box is as wide as its heading or its row of
+   actions, whichever is wider, which is what a block of inline boxes does. */
+html.m :is(#history-wrap, #pfl-ribbon-wrap) { padding: 8px 0 6px; gap: 0; }
+html.m :is(#history-bar, #pfl-ribbon) { gap: 6px; padding: 0 10px; scroll-padding: 0 10px; }
+html.m .hist-nav { display: none; }            /* a finger slides the strip */
+html.m .hist-seg, html.m #pfl-ribbon .hist-seg {
+  display: block; max-width: calc(100vw - 36px); padding: 7px 8px 3px; border-radius: 10px;
+}
+html.m .hist-head { margin: 0 0 6px; font-size: 10.5px; gap: 14px; }
+html.m .hist-chip, html.m #pfl-ribbon .hist-chip {
+  display: inline-flex; align-items: center; gap: 8px; vertical-align: top; width: auto; min-height: 30px;
+  margin: 0 4px 4px 0; padding: 0 10px; border-radius: 7px; font-size: 12.5px; background: var(--bg2);
+}
+html.m .hist-chip:last-child { margin-right: 0; }
+html.m .hist-chip.taken { background: #3c3c3c; }
+html.m .hist-seg:not(.current) .hist-chip:not(.taken) { display: none; }
+html.m .hist-cards { display: inline-flex; margin-bottom: 4px; }
+html.m .hist-seg .bcard.mini { width: 24px; height: 30px; border-radius: 4px; }
+html.m .hist-seg .bcard.mini .rank { font-size: 15px; top: 2px; left: 3px; }
+html.m .hist-seg .bcard.mini .pip { font-size: 19px; right: -3px; bottom: -4px; }
+html.m .browse-top { gap: 6px 10px; padding: 0 0 6px; position: static; }
+html.m .browse-top.has-locks { position: static; }
+html.m .browse-modes { flex: 1 0 100%; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 10px; }
+html.m .browse-modes .seg button { padding: 0 10px; font-size: 11px; letter-spacing: .05em; }
+html.m .browse-modes::-webkit-scrollbar { display: none; }
+html.m .browse-modes > * { flex: none; }
+html.m .browse-modes .seg-cap { display: none; }
+html.m .view-menu-btn { min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 11.5px; }
+html.m .view-menu { position: fixed; top: auto; left: 8px; right: 8px; bottom: calc(var(--m-under) + 8px); width: auto; z-index: 57; padding: 6px; border-radius: 14px; }
+html.m .view-menu .vm-item { min-height: 44px; font-size: 14px; }
+html.m #villain-locks { padding: 0 10px; }
+html.m #villain-locks:empty { display: none; }
+html.m #browse-pot { padding: 0 12px; font-size: 11.5px; }
+html.m #trust-panel { margin: 0 10px; }
+html.m .browse-grid { display: block; }
+html.m #view-browse .matrix-panel { padding: 0; border: 0; background: none; }
+html.m #view-browse .matrix { border-left: 0; border-right: 0; }
+html.m #matrix-legend { gap: 6px 14px; margin: 0; padding: 9px 12px 2px; font-size: 12px; }
+html.m .browse-right { gap: 0; margin-top: 8px; }
+html.m #view-browse .browse-right > .panel { border: 0; background: none; }
+/* the six names of the hands box are in the bar over it (phone.js) */
+html.m #view-browse .hands-tabs { display: none; }
+html.m #view-browse[data-m-part="actions"] :is(#panel-hands, #panel-eqchart),
+html.m #view-browse[data-m-part="graph"] :is(#panel-hands, #panel-actions),
+html.m #view-browse[data-m-part^="box-"] :is(#panel-actions, #panel-eqchart) { display: none; }
+html.m #actions-title { font-size: 11.5px; }
+html.m .act-tiles { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 6px; }
+html.m .act-tile { min-height: 74px; border-radius: 10px; padding: 8px 10px 9px; }
+html.m .at-label { font-size: 13px; }
+html.m .at-pct { font-size: 21px; }
+html.m .eqchart-wrap { flex-direction: column; gap: 8px; }
+html.m .eqchart-stats { flex-direction: row; width: auto; gap: 8px; }
+html.m .eqstat { border-radius: 10px; padding: 9px 11px; }
+html.m .eqstat-grid label { font-size: 10px; }
+html.m .eqstat-grid div { font-size: 15px; }
+html.m #equity-chart { width: 100%; height: 210px; }
+/* FILTERS: two columns as on the desktop, with the bars short enough for both */
+html.m .filter-top { gap: 10px; }
+html.m .filter-suits { flex-wrap: wrap; gap: 6px 10px; }
+html.m .filter-cols { gap: 0 8px; }
+html.m .filter-row { min-width: 0; min-height: 34px; gap: 5px; padding-left: 4px; padding-right: 4px; font-size: 11.5px; }
+html.m .filter-row .fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.m .filter-row .fbar { width: 26px; flex: none; }
+/* the arrow that follows an action: big enough to hit, with room round it that counts as the arrow */
+html.m .at-go { top: 5px; right: 5px; width: 30px; height: 30px; border-radius: 8px; font-size: 21px; line-height: 28px; }
+html.m .at-go::after { content: ""; position: absolute; inset: -6px -6px -10px -10px; }
+html.m .act-tile .at-label { padding-right: 34px; }
+html.m .matrix.why .cell .sub { font-size: 8px; letter-spacing: -.03em; }
+/* a card to deal: the cards first, big enough for a finger, the report's button under them */
+html.m #panel-actions { display: flex; flex-direction: column; }
+html.m #panel-actions > #card-picker { order: 1; }
+html.m #panel-actions > #action-list { order: 2; }
+html.m #panel-actions > #bestsize-browse { order: 3; }
+html.m .deck-picker { gap: 4px; margin-top: 4px; }
+html.m .deck-picker .pick { height: 42px; padding: 0; gap: 1px; border-radius: 7px; font-size: 14px; }
+html.m .deck-picker .pick [class^="suit-"] { font-size: 12px; }
+html.m .deck-picker .pick:hover { transform: none; }
+html.m .bs-browse-row label { flex: 1; min-width: 0; }
+html.m .bs-browse-row input { flex: 1; min-width: 0; }
+
+/* ---------------------------- Preflop Lab ---------------------------- */
+/* Three parts (phone.js): RANGES is the chart and the line to it, GAME is
+   the game to solve, PLAYERS the player models. On the desktop the settings
+   column comes first and the chart is two screens down; here the chart is
+   the screen that opens once a game is there. */
+html.m .pfl-layout { display: flex; flex-direction: column; gap: 0; padding: 0; }
+html.m .pfl-side { display: flex; flex-direction: column; padding: 10px 14px 14px; border: 0; background: none; }
+html.m #view-preflop .pfl-main { padding: 0 0 6px; border: 0; background: none; }
+/* (the parts are hidden with !important: the app shows and hides some of
+   these boxes through their style attribute) */
+html.m #view-preflop:not([data-m-part="ranges"]) .pfl-main { display: none !important; }
+/* RANGES: of the settings column only the way on to the postflop setup, under the chart */
+html.m #view-preflop[data-m-part="ranges"] .pfl-main { order: 1; }
+html.m #view-preflop[data-m-part="ranges"] .pfl-side { order: 2; padding-top: 0; }
+html.m #view-preflop[data-m-part="ranges"] .pfl-side > :not(#pfl-export-card, #pfl-export-state, #pfl-solve-setup) { display: none !important; }
+html.m #view-preflop[data-m-part="ranges"] #pfl-solve-setup > :not(.pfl-btncol) { display: none !important; }
+/* GAME: everything up to SOLVE. Saved games come first: a game solved at the desk is one tap away. */
+html.m #view-preflop[data-m-part="game"] .pfl-side > :is(.pfl-step, #pfl-step5, #pfl-export-card, #pfl-export-state) { display: none !important; }
+html.m #view-preflop[data-m-part="game"] #pfl-solve-setup > :is(.pfl-step ~ .pfl-step, .pfl-step ~ .pfl-step ~ *) { display: none !important; }
+html.m .pfl-side > * { order: 5; }
+html.m .pfl-side > h2 { order: 0; }
+html.m .pfl-side > .pfl-source { order: 1; }
+html.m .pfl-side > #pfl-source-hint { order: 2; }
+html.m .pfl-side > #pfl-solve-saved { order: 3; }
+html.m .pfl-side > #pfl-canon { order: 4; }
+/* PLAYERS: step 4 of the column (its heading is the second one in the box) and all after it */
+html.m #view-preflop[data-m-part="players"] .pfl-side > :not(#pfl-solve-setup) { display: none !important; }
+html.m #view-preflop[data-m-part="players"] #pfl-solve-setup > :not(.pfl-btncol, .pfl-step ~ .pfl-step, .pfl-step ~ .pfl-step ~ *) { display: none !important; }
+
+/* BUILD and SOLVE stay over the tabs, under the thumb. On the other two parts
+   the bar is there only while a solve runs: its progress and STOP. */
+html.m .pfl-btncol {
+  position: fixed; left: 0; right: 0; bottom: var(--m-under); z-index: 40;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin: 0;
+  padding: 10px calc(14px + var(--m-safe-r)) 10px calc(14px + var(--m-safe-l));
+  background: var(--m-sheet); border-top: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+}
+html.m .pfl-btncol .pfl-step { display: none; }
+html.m .pfl-btncol .pfl-prog { grid-column: 1 / -1; order: -1; height: 22px; border-radius: 7px; }
+html.m .pfl-btncol .pfl-prog span { font-size: 11px; line-height: 21px; }
+html.m #view-preflop .pfl-btncol .btn { width: auto; min-height: 46px; }
+html.m #view-preflop .pfl-btncol :is(#pfl-solve, #pfl-stopbtn) { grid-column: 2; font-size: 13px; }
+html.m #view-preflop:not([data-m-part="game"]) .pfl-btncol { grid-template-columns: minmax(0, 1fr); }
+html.m #view-preflop:not([data-m-part="game"]) .pfl-btncol :is(#pfl-solve, #pfl-stopbtn) { grid-column: 1; }
+html.m #view-preflop:not([data-m-part="game"]) .pfl-btncol:not(:has(#pfl-stopbtn:not(.hidden))),
+html.m #view-preflop:not([data-m-part="game"]) #pfl-build { display: none !important; }
+html.m #view-preflop[data-m-part="game"] { padding-bottom: 96px; }
+html.m #view-preflop:has(#pfl-stopbtn:not(.hidden)) { padding-bottom: 130px; }
+
+/* GAME: the settings are folded under one line that says what the game is */
+html.m #view-preflop:not(.m-settings) #pfl-solve-setup > :is(.pfl-grid2, .pfl-grid2 ~ :not(#pfl-estimate, #pfl-estimate ~ *)) { display: none !important; }
+html.m .m-fold {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px;
+  margin: 10px 0 4px; padding: 8px 12px 8px 14px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel);
+  color: var(--ink); font: 400 13px/1.4 var(--font-data); text-align: left; cursor: pointer;
+}
+html.m .m-fold b { color: var(--accent); font: 600 12px var(--font-body); white-space: nowrap; }
+html.m .pfl-step { margin: 18px 0 6px; font-size: 11px; }
+html.m .pfl-side > h2 { margin-bottom: 4px; }
+html.m .pfl-side label { gap: 10px; font-size: 13px; }
+html.m .pfl-side :is(input[type="number"], input[type="text"], select) { width: 104px; border-radius: 9px; }
+html.m .pfl-row { margin: 10px 0; gap: 10px 14px; flex-wrap: wrap; }
+html.m .pfl-row > label:not(.chk) { flex: 1 1 auto; }
+html.m .pfl-row select { flex: 1 1 140px; min-width: 0; width: auto; }
+html.m #pfl-source-hint { font-size: 12.5px; margin: 0 0 4px; }
+html.m .pfl-grid2 { gap: 12px; margin: 10px 0; }
+/* a field of the two-column form: its name over it, the field as wide as the column */
+html.m .pfl-grid2 > label:not(.chk, .pfl-straddle) { flex-direction: column; align-items: stretch; gap: 4px; }
+html.m .pfl-grid2 > label:not(.chk, .pfl-straddle) :is(input, select) { width: 100%; }
+html.m .pfl-side .pfl-grid2 .pfl-straddle { flex-wrap: wrap; }
+html.m .pfl-side .pfl-grid2 .pfl-straddle input { width: 72px; }
+html.m .pfl-grid2 .pfl-raises { gap: 10px 18px; }
+html.m .pfl-side .pfl-raises input[type="number"] { width: 64px; }
+html.m .pfl-raises label { white-space: normal; }
+html.m .pfl-side #pfl-ante-by { width: 100%; }
+html.m .pfl-position-sizes { padding: 4px 12px; border-radius: 12px; }
+html.m .pfl-position-sizes summary { padding: 10px 0; font-size: 13px; }
+html.m .pfl-position-sizes table { font-size: 12px; }
+html.m .pfl-side .pfl-position-sizes input { width: 100%; padding: 4px 6px; }
+html.m .pfl-position-sizes p { font-size: 12.5px; }
+html.m .pfl-icm .pfl-icm-adv input { width: 110px; }
+html.m #pfl-estimate, html.m #pfl-buildinfo, html.m #pfl-status { font-size: 12px; line-height: 1.6; }
+html.m #pfl-solve-saved .btn-row { flex-wrap: nowrap; }
+html.m #pfl-solve-saved select { flex: 1 1 auto; min-width: 0; width: auto; }
+html.m #pfl-save-state { font-size: 12px; margin-top: 6px; }
+html.m #pfl-export-card { margin: 14px 0 0; border-radius: 12px; }
+html.m #pfl-export-state { font-size: 12px; margin-top: 6px; }
+html.m .pfl-seatrow { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 8px; margin: 8px 0; font-size: 13px; }
+html.m .pfl-side .pfl-seatrow select { width: 100%; }
+html.m .pfl-seatrow > button { grid-column: 3; }
+html.m .pfl-seatinfo { grid-column: 2 / -1; grid-row: 2; font-size: 11.5px; }
+
+/* RANGES */
+html.m #pfl-ribbon-wrap { margin: 0; }
+html.m .pfl-main > :not(#pfl-grid, #pfl-ribbon-wrap) { margin-left: 12px; margin-right: 12px; }
+html.m .pfl-main > .pfl-nodehead { margin-top: 2px; margin-bottom: 6px; }
+html.m #pfl-nodetitle { font-size: 14px; }
+html.m #pfl-seats { gap: 6px; margin-top: 0; margin-bottom: 8px; }
+html.m .pfl-seat { padding: 5px 10px; border-radius: 8px; font-size: 12px; }
+html.m #pfl-grid { max-width: none; border-left: 0; border-right: 0; }
+html.m .pfl-gridbar:has(.seg:empty) { display: none; }   /* a row of switches with no switch in it */
+html.m #pfl-gridcap { font-size: 12px !important; margin-top: 8px !important; }
+html.m #pfl-legend { max-width: none; gap: 6px 14px; margin-top: 8px; font-size: 12px; }
+/* the player models' window (a <dialog>): the whole screen */
+html.m .pfl-model-manager, html.m .pfl-model-manager.editing {
+  width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(var(--m-safe-t) + 14px) 14px calc(var(--m-safe-b) + 14px);
+  border: 0; border-radius: 0; font-size: 13px;
+}
+html.m .pfl-model-library { max-height: none; flex: 1 1 auto; }
+html.m .pfl-model-manager :is(.btn, button.btn) { min-height: 38px; padding: 0 12px; border-radius: 9px; }
+html.m .pfl-model-manager :is(input[type="text"], input[type="number"], input[type="search"], select, .pfl-model-search) { min-height: 40px; font-size: 16px; border-radius: 9px; }
+html.m .pfl-library-model { padding: 8px 0; gap: 10px; }
+html.m .pfe-save-row { bottom: 0; }
+
+/* -------------------------- Setup/Solve Postflop -------------------------- */
+/* The five numbered boxes of the desktop page are five steps here (phone.js),
+   one at a time, and BUILD and SOLVE stay over the tabs on every step. The
+   header's own solve button would say the same thing twice on this screen. */
+html.m[data-m-tab="setup"] #solve-controls { display: none; }
+html.m #view-setup { padding-bottom: 92px; }
+html.m .setup-heading { justify-content: flex-end; gap: 10px; padding: 6px 12px; }
+html.m .setup-heading > div:first-child { display: none; }       /* the screen's name: the tab at the bottom says it */
+html.m .setup-format { gap: 10px; }
+html.m .setup-format > span:last-child { display: none; }        /* "FLOP / TURN / RIVER" */
+html.m #view-setup .setup-grid, html.m #view-setup .setup-details { display: block; }
+html.m #view-setup .panel { padding: 12px 14px; }
+html.m #view-setup .panel h2 { margin-bottom: 10px; padding-bottom: 8px; }
+html.m #view-setup:not([data-m-part="ranges"]) #panel-ranges,
+html.m #view-setup:not([data-m-part="board"]) #panel-board,
+html.m #view-setup:not([data-m-part="pot"]) #panel-money,
+html.m #view-setup:not([data-m-part="sizes"]) #panel-sizes { display: none; }
+/* off the SOLVE step its box keeps nothing but the two buttons */
+html.m #view-setup:not([data-m-part="solve"]) #panel-solve { padding: 0; border: 0; background: none; }
+html.m #view-setup:not([data-m-part="solve"]) #panel-solve > h2,
+html.m #view-setup:not([data-m-part="solve"]) .solve-body > :not(#panel-run),
+html.m #view-setup:not([data-m-part="solve"]) #panel-run > :not(.build-row) { display: none !important; }
+html.m #view-setup .build-row {
+  position: fixed; left: 0; right: 0; bottom: var(--m-under); z-index: 40;
+  flex-wrap: nowrap; gap: 8px; margin: 0; padding: 10px calc(14px + var(--m-safe-r)) 10px calc(14px + var(--m-safe-l));
+  background: var(--m-sheet); border-top: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+}
+html.m #view-setup .build-row .btn { min-height: 46px; padding: 0 16px; }
+html.m #view-setup .build-row :is(#btn-solve, #btn-stop) { flex: 1 1 auto; font-size: 13px; }
+
+/* 01 Ranges: the grid from edge to edge, painted with a finger */
+html.m #view-setup #panel-ranges { padding-left: 0; padding-right: 0; }
+html.m #view-setup #panel-ranges > h2, html.m #view-setup .range-tabs, html.m #view-setup .range-tools { margin-left: 14px; margin-right: 14px; }
+html.m #view-setup .range-tabs { gap: 8px; margin-bottom: 10px; }
+html.m #view-setup .range-tabs .rtab { min-height: 40px; padding: 0 16px; border-radius: 9px; }
+html.m #view-setup #preset-select { max-width: none; flex: 1 1 130px; }
+html.m #view-setup #range-matrix { max-width: none; border-left: 0; border-right: 0; }
+html.m .matrix.editor .cell .tag { font-size: 10.5px; }
+html.m .matrix.editor .cell .sub { font-size: 8.5px; }
+html.m #view-setup .range-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding-top: 12px; }
+html.m #view-setup .range-tools .slider-row { grid-column: 1 / -1; grid-row: 1; flex-wrap: nowrap; gap: 10px; font-size: 13px; }
+html.m #view-setup #brush-weight { flex: 1; width: auto; min-width: 0; height: 32px; }
+html.m #view-setup .range-tools > .btn-row:first-of-type { grid-column: 1 / -1; grid-row: 2; }
+html.m #view-setup .range-tools > .btn-row:first-of-type .btn { flex: 1; }
+html.m #view-setup #range-text { grid-column: 1 / -1; grid-row: 3; height: 88px; font-size: 16px; }
+html.m #view-setup .range-tools > .btn-row:last-child { grid-row: 4; }
+html.m #range-combo-count { font-size: 12.5px; }
+
+/* 02 Board */
+html.m #view-setup .deck-picker { margin-top: 14px; }
+html.m #view-setup .pick { min-height: 44px; }
+html.m .setup-street { font-size: 12.5px; }
+
+/* 03 Pot and stack, 04 Bet sizing, 05 Solve */
+html.m .field-groups { gap: 16px; }
+html.m .field-group { flex: 1 1 100%; gap: 10px 12px; }
+html.m .field-group > legend { font-size: 11px; margin-bottom: 4px; }
+html.m .field-grid label, html.m .field-group label { font-size: 13px; letter-spacing: 0; }
+html.m #view-setup .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.m #view-setup .field-grid input { padding: 6px 10px; }
+/* three players: the pot on a line of its own, a stack for each seat under it */
+html.m #view-setup.players-3 #panel-money .field-group:first-of-type { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.m #view-setup.players-3 #panel-money .field-group:first-of-type > label:first-of-type { grid-column: 1 / -1; }
+html.m #view-setup .seat-stack input.seat-name { min-height: 0; padding: 0 2px; font-size: 14px; max-width: 3.6em; }
+html.m #view-setup .sizes-table th { padding: 4px 3px; font-size: 10.5px; letter-spacing: .12em; }
+html.m #view-setup .sizes-table td { padding: 4px 3px; }
+html.m #view-setup .sizes-table th:first-child { width: 78px; }
+html.m #view-setup .sizes-table td:first-child { font-size: 12px; white-space: normal; }
+html.m #view-setup .sizes-table input { padding: 6px 8px; }
+html.m #view-setup .panel h2 .dim { flex: 1 0 100%; order: 3; font-size: 12px; }
+html.m .run-line { margin-top: 12px; }
+html.m .run-line .ctl-state, html.m #mem-info { font-size: 12.5px; }
+html.m .bignum-row { gap: 12px; }
+html.m .bignum label { font-size: 10px; }
+html.m .bignum div { font-size: 21px; }
+html.m .bignum span { font-size: 11px; }
+html.m #convergence-chart { height: 200px; border-radius: 10px; }
+html.m .solve-saves h3 { font-size: 11.5px; }
+html.m .solve-adv > summary { padding: 10px 0; font-size: 12px; }
+
+/* ---------------------------- Postflop Reports ---------------------------- */
+/* Two parts (phone.js): LIBRARY, with the form for a new report, and the
+   REPORT that is open. The desktop has them side by side. */
+html.m .reports-layout, html.m .reports-layout.side-hidden { display: block; }
+html.m .rep-rail, html.m .rep-side-hide { display: none !important; }
+html.m .rep-sidebar, html.m .reports-layout.side-hidden .rep-sidebar { display: flex; position: static; max-height: none; padding: 10px 14px 14px; }
+html.m #view-reports[data-m-part="library"] :is(#rep-viewer, #rep-sweep-viewer, #rep-street-viewer, #rep-empty-state),
+html.m #view-reports[data-m-part="report"] .rep-sidebar { display: none !important; }
+html.m .rep-create > summary { padding: 12px 0; font-size: 13.5px; }
+html.m .rep-create .chk { gap: 10px; margin: 12px 0; font-size: 13.5px; }
+html.m .rep-create .pfl-row { font-size: 13.5px; justify-content: space-between; }
+html.m .rep-create .pfl-row :is(input, select) { flex: 1 1 140px; min-width: 0; width: auto; }
+html.m .rep-spot, html.m .rep-estimate, html.m .rep-queue, html.m #rep-progress { font-size: 12.5px; line-height: 1.5; }
+html.m #rep-search { min-height: 42px; margin: 6px 0 10px; }
+html.m #rep-library { overflow: visible; padding: 0; }
+html.m #view-reports #rep-library { display: block; }
+html.m .rep-empty-state { padding: 26px 18px; font-size: 14px; }
+html.m #rep-viewer { padding: 12px 14px; }
+html.m #rep-title { font-size: 17px; }
+html.m #rep-context { font-size: 13px; }
+html.m .rep-settings summary { padding: 8px 0; font-size: 12.5px; }
+html.m .rep-display { width: auto; overflow-x: auto; }
+html.m .rep-display button { flex: 1 0 auto; }
+html.m #rep-controls { gap: 10px 14px; }
+html.m .rep-order-controls, html.m .rep-filter-controls { flex-wrap: wrap; font-size: 12.5px; }
+html.m .rep-sort-label { font-size: 12.5px; }
+html.m .rep-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.m .rep-summary > .rep-overall { grid-column: 1 / -1; }
+html.m .rep-summary > div { padding: 9px 10px; }
+html.m .rep-stat > b { font-size: 15px; }
+html.m .rep-frequencies { font-size: 12px; }
+html.m #rep-table { max-height: none; overflow-x: auto; }
+html.m #rep-canvas { max-width: 100%; }
+html.m .rep-section { overflow-x: auto; }
+html.m #rep-ribbon { gap: 6px; overflow-x: auto; scrollbar-width: none; }
+html.m #rep-features .rep-feat-grid { grid-template-columns: minmax(0, 1fr); }
+/* The turn and river report. The name of a switch goes on the line above
+   it: at the end of the line before, it reads as the name of the wrong one. */
+html.m .sr-ctl { font-size: 12.5px; }
+html.m .sr-ctl > span:has(+ .seg) { flex-basis: 100%; margin-bottom: -4px; }
+html.m .sr-ctl .sr-seg button { font-size: 11px; padding: 0 11px; }
+html.m table.sr-table th, html.m table.sr-table td { white-space: nowrap; }
+html.m table.sr-table td { padding: 10px 8px; }                       /* a row opens its card in Browse: tall enough to hit */
+html.m .sr-tablewrap { max-height: min(600px, calc(100dvh - var(--m-top) - var(--m-under) - 96px)); -webkit-overflow-scrolling: touch; }
+
+/* the first visit's one line, over the tabs until OK */
+html.m #m-hint {
+  position: fixed; left: 10px; right: 10px; bottom: calc(var(--m-under) + 10px); z-index: 56;
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px;
+  border: 1px solid var(--accent); border-radius: 14px; background: var(--panel2);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .55); font-size: 13.5px; line-height: 1.45;
+}
+html.m #m-hint button {
+  flex: none; min-width: 52px; height: 38px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #06130b; font: 700 12px var(--font-disp); letter-spacing: .08em;
+}
+
+/* --------------------------- a phone on its side --------------------------- */
+/* Made for an upright phone; on its side the page stays usable. The chart is
+   no wider than it is upright (two of its rows would fill the screen) and
+   stands at the left, and the sheet is beside it, where it covers no hand. */
+@media (orientation: landscape) and (max-height: 540px) {
+  html.m .matrix, html.m #pfl-grid, html.m #view-setup #range-matrix, html.m #view-browse .matrix {
+    max-width: min(430px, 56vw); margin-left: 0; margin-right: auto;
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  html.m #hand-pop, html.m #tip {
+    left: calc(var(--m-safe-l) + min(430px, 56vw) + 14px) !important; right: var(--m-safe-r) !important;
+    max-height: calc(100dvh - var(--m-top) - var(--m-safe-t) - var(--m-under) - 8px);
+    border-radius: 16px 16px 0 0;
+  }
+  html.m.m-sheet-top #hand-pop, html.m.m-sheet-top #tip { border-radius: 0 0 16px 16px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 720px) {
+  html.m #hand-pop .hand-tiles, html.m #hand-pop .hand-tiles.cols3 { grid-template-columns: 1fr; }
+}

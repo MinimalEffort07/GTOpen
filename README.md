@@ -197,6 +197,12 @@ The table is dealt, you act, and the solve's answer comes after you do: its mix 
 
 *Screenshots are from version 1.50 (December 2026). The hands in the My Hands pictures are made up.*
 
+### On a phone
+
+Open GTOpen's address with `/m/` at its end (`http://your-computer:3737/m/`) in the phone's browser. It is the same app, every tab and setting, laid out for a narrow upright screen: the tabs at the bottom, a hand chart as wide as the screen, one part of a long screen at a time. Tap a hand for its numbers, slide a finger across a chart to go from hand to hand, paint ranges with a finger, and press and hold a button to read what it does. On an iPhone, Share and then Add to Home Screen gives it an icon and the whole screen.
+
+GTOpen answers only the computer it runs on unless `GTOPEN_HOST` is set, and it has no password, so let the phone reach it over a network you trust, such as a VPN between the two (see `GTOPEN_HOST` in [docs/technical_reference.md](docs/technical_reference.md)).
+
 ## Accuracy and limits
 
 - **Heads-up postflop is exact for the tree you give it.** The solution is an equilibrium of your ranges, sizes and rake, as close as the exploitability target you set. Use 0.2 to 0.3% of pot for serious study. Locks change the game being solved, so exploitability then measures the locked game.

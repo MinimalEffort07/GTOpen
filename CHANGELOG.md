@@ -2,6 +2,17 @@
 
 What changed in GTOpen, newest first, in plain words. The version you are running shows at the right end of the app's top bar.
 
+## 1.71.0 - 2027-01-02
+
+- GTOpen has a page made for a phone. Open GTOpen's address on the phone with `/m/` at its end. It is the whole app, every tab and every setting, laid out for a narrow upright screen.
+- The six tabs are at the bottom, under your thumb. A hand chart is as wide as the screen. A long screen shows one part at a time: Setup/Solve is five steps with BUILD and SOLVE always in reach, the Preflop Lab opens on its chart, and in Browse ACTIONS, HANDS, SUMMARY, FILTERS and the rest are one tap apart.
+- Tap a hand to see its numbers in a sheet at the bottom of the screen, or at the top when the hand is low on the chart. Slide a finger sideways across a chart to go from hand to hand. Tap the sheet to put it away.
+- In Browse the hand you tapped keeps a white ring, and HANDS, SUMMARY and the graph show it, until you tap it again.
+- Ranges are painted with a finger, in Setup and in the player models, where a long press copies a hand's mix. With the lock box open, taps and slides pick its hands.
+- A tap on a "?" or on a number opens its explanation. On a button or a setting, press and hold.
+- On an iPhone, Share and then Add to Home Screen gives GTOpen an icon and the whole screen.
+- The page for the computer is as it was, and so is what a phone gets at the old address. GTOpen does not need a restart.
+
 ## 1.70.2 - 2026-12-26
 
 - My Hands: one unusual hand no longer stops the check of all the others. A hand where a player limps and then re-raises reaches the flop on a line the solved game almost never takes, and the check ended with "the first player's range is empty" before any flop was solved.
